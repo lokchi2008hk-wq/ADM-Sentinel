@@ -832,3 +832,32 @@ main {
   box-shadow: 0 0 8px rgba(34, 197, 94, 0.7);
   display: inline-block;
 }
+.month-filter {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.month-btn {
+  background: #1a1a1d;
+  color: #a1a1aa;
+  border: 1px solid #2e2e32;
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.month-btn:hover {
+  border-color: #52525b;
+  color: #fff;
+}
+
+.month-btn.active {
+  background: #ffffff;
+  color: #09090b;
+  border-color: #ffffff;
+}
