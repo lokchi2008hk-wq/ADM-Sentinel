@@ -29,18 +29,18 @@
     "status": "Watchlist",
     "severity": "medium",
     "originCost": "1,000 Robux (2022 Winter)",
-    "movement": "0.335 → 0.355 peak → 0.265 (-20.9% net)",
+    "movement": "0.345 → 0.265 trough → 0.285 (-17.4% net)",
     "liquidity": "High (Hype-Driven)",
-    "reason": "Strong genuine demand, but prone to short-term speculative spikes and coordinated sell-offs. After jumping to 0.355 on Dec 10 and dropping from 3★ to 2.5★ demand on Dec 12, Regular fell 25.4% from its peak to 0.265 by Dec 16.",
+    "reason": "Strong genuine demand, but prone to short-term speculative spikes and coordinated sell-offs. After dropping from 0.345 on Dec 12 to 0.265 by Dec 16, Regular rebounded +7.5% to 0.285 across Dec 18–19 as AMVGG demand returned to 3★.",
     "source": "AMVGG",
     "history": [
-      { "date": "9/12", "value": 0.335 },
-      { "date": "10/12", "value": 0.355 },
       { "date": "12/12", "value": 0.345 },
       { "date": "13/12", "value": 0.32 },
       { "date": "14/12", "value": 0.29 },
       { "date": "15/12", "value": 0.28 },
-      { "date": "16/12", "value": 0.265 }
+      { "date": "16/12", "value": 0.265 },
+      { "date": "18/12", "value": 0.275 },
+      { "date": "19/12", "value": 0.285 }
     ]
   },
   {
@@ -73,18 +73,18 @@
     "status": "Watchlist",
     "severity": "medium",
     "originCost": "1,000 Robux (2023 Winter)",
-    "movement": "0.29 → 0.305 peak → 0.23 (-20.7% net)",
+    "movement": "0.295 → 0.23 trough → 0.25 (-15.3% net)",
     "liquidity": "High (Hype-Driven)",
-    "reason": "Follows almost the same hype-and-pullback wave as SSBD. After jumping to 0.305 on Dec 10 and dropping from 3★ to 2.5★ demand on Dec 12, Regular fell 24.6% from its peak to 0.23 by Dec 16.",
+    "reason": "Follows almost the same hype-and-pullback wave as SSBD. After falling from 0.295 on Dec 12 to 0.23 by Dec 16, Regular rebounded +8.7% to 0.25 across Dec 18–19 as AMVGG demand returned to 3★.",
     "source": "AMVGG",
     "history": [
-      { "date": "9/12", "value": 0.29 },
-      { "date": "10/12", "value": 0.305 },
       { "date": "12/12", "value": 0.295 },
       { "date": "13/12", "value": 0.27 },
       { "date": "14/12", "value": 0.25 },
       { "date": "15/12", "value": 0.24 },
-      { "date": "16/12", "value": 0.23 }
+      { "date": "16/12", "value": 0.23 },
+      { "date": "18/12", "value": 0.24 },
+      { "date": "19/12", "value": 0.25 }
     ]
   },
   {
