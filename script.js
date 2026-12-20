@@ -2,6 +2,29 @@ let allPets = [];
 let currentFilter = "all";
 let chartInstance = null;
 
+const MONTH_NAMES = {
+  "01": "Jan", "02": "Feb", "03": "Mar", "04": "Apr",
+  "05": "May", "06": "Jun", "07": "Jul", "08": "Aug",
+  "09": "Sep", "10": "Oct", "11": "Nov", "12": "Dec"
+};
+
+function getEntryMonth(entry) {
+  if (entry.month) return entry.month;
+  if (typeof entry.date === "string") {
+    if (entry.date.includes("/")) {
+      const parts = entry.date.split("/");
+      if (parts.length === 2) {
+        const monthNum = parts[1].trim().padStart(2, "0");
+        if (MONTH_NAMES[monthNum]) return MONTH_NAMES[monthNum];
+      }
+    }
+    for (const name of Object.values(MONTH_NAMES)) {
+      if (new RegExp(`\\b${name}\\b`, "i").test(entry.date)) return name;
+    }
+  }
+  return null;
+}
+
 const cardsGrid = document.getElementById("cardsGrid");
 const searchInput = document.getElementById("searchInput");
 const filterButtons = document.querySelectorAll(".filter-btn");
@@ -44,23 +67,57 @@ function showPage(pageName, updateHash = true) {
 function renderPetDetail(pet) {
   const history = Array.isArray(pet.history) ? pet.history : [];
   const hasHistory = history.length > 0;
-  const startVal = hasHistory ? history[0].value : null;
-  const endVal = hasHistory ? history[history.length - 1].value : null;
-  const pctChange =
-    startVal && startVal !== 0
-      ? (((endVal - startVal) / startVal) * 100).toFixed(1)
-      : "0.0";
-  const sign = Number(pctChange) > 0 ? "+" : "";
   const lineColor = pet.severity === "high" ? "#ef4444" : "#f59e0b";
+  const variant = pet.variant || "Regular";
+  const source = pet.source || "AMVGG";
+
+  const months = [];
+  history.forEach((entry) => {
+    const m = getEntryMonth(entry);
+    if (m && !months.includes(m)) months.push(m);
+  });
+  const showMonthFilter = months.length >= 2;
+
+  function getStatsText(list, selected) {
+    const startVal = list[0].value;
+    const endVal = list[list.length - 1].value;
+    const pctChange =
+      startVal !== null && startVal !== 0
+        ? (((endVal - startVal) / startVal) * 100).toFixed(1)
+        : "0.0";
+    const sign = Number(pctChange) > 0 ? "+" : "";
+    const count = list.length;
+    const plural = count === 1 ? "" : "s";
+
+    return {
+      startVal,
+      endVal,
+      pctText: `${sign}${pctChange}%`,
+      eyebrow:
+        selected === "All"
+          ? `LAST ${count} RECORDED UPDATE${plural.toUpperCase()}`
+          : `${selected.toUpperCase()} — ${count} RECORDED UPDATE${plural.toUpperCase()}`,
+      netLabel:
+        selected === "All"
+          ? `Net Change (${count} Update${plural})`
+          : `Net Change (${selected} · ${count} Update${plural})`,
+      note:
+        selected === "All"
+          ? `Last ${count} recorded ${variant} value update${plural} (gaps reflect days with no update). Referenced from public listings on ${source}.`
+          : `${selected}: ${count} recorded ${variant} value update${plural} (gaps reflect days with no update). Referenced from public listings on ${source}.`,
+    };
+  }
+
+  const initialStats = hasHistory ? getStatsText(history, "All") : null;
 
   petDetailContent.innerHTML = `
     <div class="detail-header">
       <div class="detail-title-group">
         ${pet.image ? `<img class="pet-logo-lg" src="${pet.image}" alt="${pet.name}" />` : ""}
         <div>
-          <p class="eyebrow">LAST 7 RECORDED UPDATES</p>
+          <p class="eyebrow" id="detailEyebrow">${hasHistory ? initialStats.eyebrow : "NO RECORDED UPDATES"}</p>
           <h2>${pet.name}</h2>
-          <p class="subtitle">${pet.variant}</p>
+          <p class="subtitle">${variant}</p>
         </div>
       </div>
       <span class="badge ${pet.severity}">${pet.status}</span>
@@ -72,25 +129,35 @@ function renderPetDetail(pet) {
       <div class="stats-row">
         <div class="stat-box">
           <div class="stat-label">Oldest Listed</div>
-          <div class="stat-value">${startVal}</div>
+          <div class="stat-value" id="statStartVal">${initialStats.startVal}</div>
         </div>
         <div class="stat-box">
           <div class="stat-label">Latest Value</div>
-          <div class="stat-value">${endVal}</div>
+          <div class="stat-value" id="statEndVal">${initialStats.endVal}</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label">Net Change (7 Updates)</div>
-          <div class="stat-value" style="color: ${lineColor};">${sign}${pctChange}%</div>
+          <div class="stat-label" id="statNetLabel">${initialStats.netLabel}</div>
+          <div class="stat-value" id="statPctVal" style="color: ${lineColor};">${initialStats.pctText}</div>
         </div>
       </div>
 
       <div class="chart-card">
+        ${
+          showMonthFilter
+            ? `<div id="month-filter" class="month-filter">
+                ${["All", ...months]
+                  .map(
+                    (label, i) =>
+                      `<button class="month-btn${i === 0 ? " active" : ""}" data-month="${label}">${label}</button>`
+                  )
+                  .join("")}
+              </div>`
+            : ""
+        }
         <div class="chart-wrap">
           <canvas id="petChart"></canvas>
         </div>
-        <p class="chart-note">
-          Last 7 recorded Regular value updates (gaps reflect days with no update). Referenced from public listings on ${pet.source || "AMVGG"}.
-        </p>
+        <p class="chart-note" id="chartNote">${initialStats.note}</p>
       </div>
       `
         : `<div class="chart-card"><p class="muted">No history data added yet for this pet.</p></div>`
@@ -119,7 +186,7 @@ function renderPetDetail(pet) {
       labels: history.map((point) => point.date),
       datasets: [
         {
-          label: `${pet.name} (Regular)`,
+          label: `${pet.name} (${variant})`,
           data: history.map((point) => point.value),
           borderColor: lineColor,
           backgroundColor:
@@ -161,6 +228,36 @@ function renderPetDetail(pet) {
       },
     },
   });
+
+  if (showMonthFilter) {
+    const filterWrap = document.getElementById("month-filter");
+    filterWrap.querySelectorAll(".month-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        filterWrap.querySelectorAll(".month-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+
+        const selected = btn.dataset.month;
+        const filtered =
+          selected === "All"
+            ? history
+            : history.filter((entry) => getEntryMonth(entry) === selected);
+
+        if (filtered.length === 0) return;
+
+        chartInstance.data.labels = filtered.map((point) => point.date);
+        chartInstance.data.datasets[0].data = filtered.map((point) => point.value);
+        chartInstance.update();
+
+        const updated = getStatsText(filtered, selected);
+        document.getElementById("detailEyebrow").textContent = updated.eyebrow;
+        document.getElementById("statStartVal").textContent = updated.startVal;
+        document.getElementById("statEndVal").textContent = updated.endVal;
+        document.getElementById("statNetLabel").textContent = updated.netLabel;
+        document.getElementById("statPctVal").textContent = updated.pctText;
+        document.getElementById("chartNote").textContent = updated.note;
+      });
+    });
+  }
 }
 
 function renderCards() {
@@ -245,6 +342,7 @@ filterButtons.forEach((btn) => {
     renderCards();
   });
 });
+
 // Interactive Guide Quiz — Chapter 01 (Alpaca)
 const alpacaQuiz = document.getElementById("alpacaQuiz");
 if (alpacaQuiz) {
